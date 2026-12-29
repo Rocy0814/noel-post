@@ -26,42 +26,56 @@ function setSnow(on){
 setSnow(!matchMedia('(prefers-reduced-motion: reduce)').matches)
 get('snow').onclick = () => setSnow(flakes.hidden)
 
-let audio, timer
+let audio, timer, musicBus, fxBus, lastEffect=-Infinity
 // Music box arrangement of Jingle Bells. Each digit is a scale degree.
 const melody = '3330333035102000444443333223250033303330351020004444433355421000'
 const notes = [0,523.25,587.33,659.25,698.46,783.99]
-function soundOn(){
-  if(!window.AudioContext) return
+// Audio is created only by an explicit sound control. Keep each channel independent.
+function newBus(){
   try {
     audio ??= new AudioContext()
     if(audio.state === 'suspended') audio.resume().catch(()=>{})
-  } catch { audio = null }
+    const bus=audio.createGain()
+    bus.gain.value=.09
+    bus.connect(audio.destination)
+    return bus
+  } catch { return null }
 }
-function chime(hz,volume,delay=0,length=1.65){
-  if(!audio) return
+function silence(bus){
+  bus.gain.setTargetAtTime(0,audio.currentTime,.012)
+  setTimeout(()=>bus.disconnect(),100)
+  return null
+}
+get('sfx').onclick=()=>{
+  fxBus=fxBus?silence(fxBus):newBus()
+  get('sfx').setAttribute('aria-pressed',String(!!fxBus))
+}
+function chime(hz,volume,delay=0,length=1.4,bus=fxBus){
+  if(!bus) return
   const tone = audio.createOscillator()
   const gain = audio.createGain()
   const now = audio.currentTime+delay
-  tone.frequency.value = hz
+  tone.frequency.value = Math.min(880,hz*.5)
   gain.gain.setValueAtTime(0,now)
-  gain.gain.linearRampToValueAtTime(volume,now+.015)
+  gain.gain.linearRampToValueAtTime(volume,now+.085)
   gain.gain.exponentialRampToValueAtTime(.0001,now+length)
-  tone.connect(gain).connect(audio.destination)
-  tone.start()
+  tone.connect(gain).connect(bus)
+  tone.start(now)
   tone.stop(now+length+.05)
 }
 get('music').onclick = () => {
   if(timer){
     clearInterval(timer)
     timer = null
-
+    musicBus=silence(musicBus)
   } else {
-    soundOn()
+    musicBus=newBus()
+    if(!musicBus) return
     let beat = 0
     function play(){
       const note = notes[melody[beat]]
-      if(note){chime(note,.105); chime(note*2,.025)}
-      if(beat%4===0) chime([131,196,131,196,175,131,147,196,131,196,131,196,175,131,196,131][beat/4],.07)
+      if(note) chime(note,.085,0,1.45,musicBus)
+      if(beat%4===0) chime(2*[131,196,131,196,175,131,147,196,131,196,131,196,175,131,196,131][beat/4],.05,0,1.7,musicBus)
       beat = (beat+1)%melody.length
     }
     play()
@@ -163,11 +177,14 @@ function swing(id){
   animate(paper,[{opacity:1},{opacity:1}],940)
   animate(piece,[0,-9,8,-6,5,-3,2,0].map(a=>({rotate:a+'deg'})),940)
 }
-function tune(seq,step=.105){
-  seq.forEach((hz,i)=>{
-    chime(hz,.096,i*step)
-    chime(hz*2.01,.023,i*step,.77)
-  })
+function canPlayEffect(){
+  if(!fxBus || audio.currentTime-lastEffect<.45) return false
+  lastEffect=audio.currentTime
+  return true
+}
+function tune(seq,step=.17){
+  if(!canPlayEffect()) return
+  seq.slice(0,4).forEach((hz,i)=>chime(hz,.072,i*step,1.1))
 }
 function stocking(x,y){
   swing('sock')
@@ -227,11 +244,11 @@ function lights(){
   else lamps[+portrait.matches].forEach(([x,y],i)=>dot(x,y,'light bulb').style.animationDelay=-i*.17+'s')
 }
 function ring(low){
-  const hz=low?784:1046
-  ;[1,1.48,2.07,2.73,4.15].forEach((ratio,i)=>{
-    chime(hz*ratio,.11/(i+1),0,2.2-i*.32)
-    if(!low) chime(hz*.79*ratio,.095/(i+1),.23,2.4-i*.35)
-  })
+  if(!canPlayEffect()) return
+  const hz=low?523:659
+  chime(hz,.08,0,1.8)
+  chime(hz*2,.012,0,.8)
+  if(!low) chime(523,.055,.34,1.55)
 }
 const details={
   type:['圣诞快乐，愿你所愿皆成真',['✦','♡','✧'],[523,698,698,784,698,659]],
@@ -251,7 +268,6 @@ const details={
   wish:['愿你岁岁平安，冬日常暖',['✦','✧'],[784,1047]]
 }
 function activate(id,x,y){
-  soundOn()
   notice.replaceChildren()
   notice.getAnimations?.().forEach(a=>a.cancel())
   const mobile=+portrait.matches
