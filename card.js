@@ -32,8 +32,10 @@ const melody = '3330333035102000444443333223250033303330351020004444433355421000
 const notes = [0,523.25,587.33,659.25,698.46,783.99]
 function soundOn(){
   if(!window.AudioContext) return
-  audio ??= new AudioContext()
-  if(audio.state === 'suspended') audio.resume()
+  try {
+    audio ??= new AudioContext()
+    if(audio.state === 'suspended') audio.resume().catch(()=>{})
+  } catch { audio = null }
 }
 function chime(hz,volume,delay=0,length=1.65){
   if(!audio) return
@@ -98,10 +100,11 @@ function show(title,detail='',icon='',top=14){
   clearTimeout(dismiss)
   notice.style.top = top+'%'
   notice.innerHTML = (icon?'<strong>'+icon+'</strong>':'')+title+(detail?'<span>'+detail+'</span>':'')
-  if(!reduced.matches) notice.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:240})
+  if(!reduced.matches) notice.animate?.([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:240})
   dismiss = setTimeout(()=>notice.replaceChildren(),detail?3600:1900)
 }
 function animate(node,frames,duration,delay=0){
+  if(!node.animate) return node.remove()
   const motion=node.animate(frames,{duration,delay,fill:'both',easing:'ease-out'})
   motion.onfinish=()=>node.remove()
 }
@@ -250,7 +253,7 @@ const details={
 function activate(id,x,y){
   soundOn()
   notice.replaceChildren()
-  notice.getAnimations().forEach(a=>a.cancel())
+  notice.getAnimations?.().forEach(a=>a.cancel())
   const mobile=+portrait.matches
   const at=(a,b)=>mobile?b:a
   if(id==='sock') return stocking(x,y)
@@ -315,6 +318,7 @@ function layout(){
     const [x,y,w,h]=mobile?tall:wide
     const btn=document.createElement('button')
     btn.className='hot'+(['sock','bells'].includes(id)?' hint':'')
+    if(id==='sock'||id==='bells') btn.style.borderRadius='8%'
     btn.dataset.id=id
     btn.title=label
     btn.setAttribute('aria-label',label)
@@ -342,3 +346,10 @@ spots.onclick=e=>{
   else if(x<34||x>66) id='snowflake'
   activate(id,x,y)
 }
+
+document.querySelectorAll('.divider,.mobileHint').forEach(button=>{
+  button.onclick=()=>{
+    if(owned.size===gifts.length) get('gifts').showModal()
+    else spots.querySelector('[data-id="sock"]').click()
+  }
+})

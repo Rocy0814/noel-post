@@ -90,3 +90,4 @@ section{pointer-events:none}
 @media(max-aspect-ratio:9/10){
   main img{height:clamp(147cqw,calc(100svh - 110px),190cqw)}
 }
+.mobileHint{width:100%}.divider:hover,.mobileHint:hover{text-decoration:underline;text-underline-offset:4px}
