@@ -7,8 +7,8 @@
 <body>
 <div class="page">
 <header>
-<div class="brand"><svg viewBox="0 0 36 40"><path d="M18 1l1.4 4 4.1.2-3.3 2.5 1.1 4L18 9.3l-3.3 2.4 1.1-4-3.3-2.5 4.1-.2Z" fill="currentColor"/><path d="M14 12l-6 7 5-1-9 9 7-2-9 10q16-5 32 0l-9-10 7 2-9-9 5 1-6-7M18 32v6m-4 0h8M10 26q9-2 14-7m-6 13 9-6"/></svg>Noël Post</div>
-<div class="divider">✦</div>
+<button class="brand" id="collection" aria-label="圣诞袜礼物收藏"><svg viewBox="0 0 36 40"><path d="M18 1l1.4 4 4.1.2-3.3 2.5 1.1 4L18 9.3l-3.3 2.4 1.1-4-3.3-2.5 4.1-.2Z" fill="currentColor"/><path d="M14 12l-6 7 5-1-9 9 7-2-9 10q16-5 32 0l-9-10 7 2-9-9 5 1-6-7M18 32v6m-4 0h8M10 26q9-2 14-7m-6 13 9-6"/></svg>Noël Post <span id="count"></span></button>
+<div class="divider">✦　点点圣诞袜，收集六份礼物　✦</div>
 <nav>
 <button id="art"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 18l5-5 4 4 5-7 5 6"/></svg>查看原画</button>
 <button id="music" aria-label="音乐" title="音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="6" cy="18" rx="3.2" ry="2.6"/><ellipse cx="18" cy="15" rx="3.2" ry="2.6"/></svg></button>
@@ -17,13 +17,14 @@
 </header>
 <main>
 <picture><source media="(max-aspect-ratio: 9/10)" srcset="mobile.png"><img src="card.png" alt="Merry Christmas！彩铅画的圣诞树、驯鹿与雪人围着金边花体祝词"></picture>
-<div id="flakes"></div>
+<div id="spots"></div><div id="effects"></div><div id="flakes"></div>
 <section>
 <p>愿你岁岁平安，冬日常暖</p>
 <button id="openLetter"><svg viewBox="0 0 28 22"><rect x="1" y="2" width="26" height="18" rx="2"/><path d="M2 3l12 10L26 3M2 19l9-8m6 0 9 8"/></svg>拆开圣诞来信</button>
 <small>FROM &nbsp; WORMWOOD</small>
 </section>
-</main>
+<div id="notice" role="status"></div></main>
+<div class="mobileHint">✦　点点圣诞袜，收集六份礼物　✦</div>
 </div>
 <dialog id="gallery" aria-label="手绘原画"><img src="original.jpg" alt="圣诞贺卡手绘原画"><button aria-label="关闭">×</button></dialog>
 <dialog id="letter" aria-label="圣诞来信">
@@ -34,6 +35,11 @@
 <p>第一颗，愿你每个晚归的夜里，都有一盏灯等你。第二颗，愿你忙碌的日子里，也有空慢慢喝完一杯热可可。</p>
 <p>最后一颗留给你。趁星星还亮着，闭上眼睛，许个愿吧。</p>
 <footer>With love, Wormwood</footer>
+</dialog>
+<dialog id="gifts" aria-label="圣诞袜礼物收藏">
+<button aria-label="关闭">×</button>
+<h1>我的圣诞袜</h1><div id="shelf"></div>
+<p id="guide"></p>
 </dialog>
 <script src="card.js"></script>
 </body></html>
