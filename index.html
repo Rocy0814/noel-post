@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noël Post · 圣诞邮局</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<div class="page">
+<header>
+<div class="brand"><svg viewBox="0 0 36 40"><path d="M18 1l1.4 4 4.1.2-3.3 2.5 1.1 4L18 9.3l-3.3 2.4 1.1-4-3.3-2.5 4.1-.2Z" fill="currentColor"/><path d="M14 12l-6 7 5-1-9 9 7-2-9 10q16-5 32 0l-9-10 7 2-9-9 5 1-6-7M18 32v6m-4 0h8M10 26q9-2 14-7m-6 13 9-6"/></svg>Noël Post</div>
+<div class="divider">✦</div>
+<nav>
+<button id="art"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 18l5-5 4 4 5-7 5 6"/></svg>查看原画</button>
+<button id="music" aria-label="音乐" title="音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="6" cy="18" rx="3.2" ry="2.6"/><ellipse cx="18" cy="15" rx="3.2" ry="2.6"/></svg></button>
+<button id="snow" aria-label="飘雪" title="飘雪" aria-pressed="true"><svg viewBox="0 0 24 24"><g id="axis"><path d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/></g><use href="#axis" transform="rotate(60 12 12)"/><use href="#axis" transform="rotate(120 12 12)"/></svg></button>
+</nav>
+</header>
+<main>
+<picture><source media="(max-aspect-ratio: 9/10)" srcset="mobile.png"><img src="card.png" alt="Merry Christmas！彩铅画的圣诞树、驯鹿与雪人围着金边花体祝词"></picture>
+<div id="flakes"></div>
+<section>
+<p>愿你岁岁平安，冬日常暖</p>
+<button id="openLetter"><svg viewBox="0 0 28 22"><rect x="1" y="2" width="26" height="18" rx="2"/><path d="M2 3l12 10L26 3M2 19l9-8m6 0 9 8"/></svg>拆开圣诞来信</button>
+<small>FROM &nbsp; WORMWOOD</small>
+</section>
+</main>
+</div>
+<dialog id="gallery" aria-label="手绘原画"><img src="original.jpg" alt="圣诞贺卡手绘原画"><button aria-label="关闭">×</button></dialog>
+<dialog id="letter" aria-label="圣诞来信">
+<button aria-label="关闭">×</button>
+<div class="stamp">❄</div>
+<h1>见字如晤，圣诞快乐！</h1>
+<p>画这棵圣诞树的时候，我偷偷在枝头挂了三个愿望。</p>
+<p>第一颗，愿你每个晚归的夜里，都有一盏灯等你。第二颗，愿你忙碌的日子里，也有空慢慢喝完一杯热可可。</p>
+<p>最后一颗留给你。趁星星还亮着，闭上眼睛，许个愿吧。</p>
+<footer>With love, Wormwood</footer>
+</dialog>
+<script src="card.js"></script>
+</body></html>
