@@ -30,13 +30,14 @@ let audio, timer, musicBus, fxBus, lastEffect=-Infinity
 // Music box arrangement of Jingle Bells. Each digit is a scale degree.
 const melody = '3330333035102000444443333223250033303330351020004444433355421000'
 const notes = [0,523.25,587.33,659.25,698.46,783.99]
-// Audio is created only by an explicit sound control. Keep each channel independent.
+// Defer audio creation until the first gesture on the illustration.
+let effectsEnabled=true
 function newBus(){
   try {
     audio ??= new AudioContext()
     if(audio.state === 'suspended') audio.resume().catch(()=>{})
     const bus=audio.createGain()
-    bus.gain.value=.09
+    bus.gain.value=.125
     bus.connect(audio.destination)
     return bus
   } catch { return null }
@@ -47,15 +48,17 @@ function silence(bus){
   return null
 }
 get('sfx').onclick=()=>{
-  fxBus=fxBus?silence(fxBus):newBus()
-  get('sfx').setAttribute('aria-pressed',String(!!fxBus))
+  effectsEnabled=!effectsEnabled
+  if(!effectsEnabled && fxBus) fxBus=silence(fxBus)
+  lastEffect=-Infinity
+  get('sfx').setAttribute('aria-pressed',String(effectsEnabled))
 }
 function chime(hz,volume,delay=0,length=1.4,bus=fxBus){
   if(!bus) return
   const tone = audio.createOscillator()
   const gain = audio.createGain()
   const now = audio.currentTime+delay
-  tone.frequency.value = Math.min(880,hz*.5)
+  tone.frequency.value = Math.min(660,hz*.5)
   gain.gain.setValueAtTime(0,now)
   gain.gain.linearRampToValueAtTime(volume,now+.085)
   gain.gain.exponentialRampToValueAtTime(.0001,now+length)
@@ -178,6 +181,8 @@ function swing(id){
   animate(piece,[0,-9,8,-6,5,-3,2,0].map(a=>({rotate:a+'deg'})),940)
 }
 function canPlayEffect(){
+  if(!effectsEnabled) return false
+  fxBus ??= newBus()
   if(!fxBus || audio.currentTime-lastEffect<.45) return false
   lastEffect=audio.currentTime
   return true
@@ -247,7 +252,7 @@ function ring(low){
   if(!canPlayEffect()) return
   const hz=low?523:659
   chime(hz,.08,0,1.8)
-  chime(hz*2,.012,0,.8)
+  chime(hz*2,.009,0,.8)
   if(!low) chime(523,.055,.34,1.55)
 }
 const details={
